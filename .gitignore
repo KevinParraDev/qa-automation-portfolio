@@ -1,0 +1,23 @@
+# Build outputs
+target/
+build/
+.gradle/
+out/
+history/
+
+# Reportes generados (se publican como artefactos en CI)
+**/target/site/serenity/
+**/target/karate-reports/
+
+# Apps descargadas (no se versionan binarios)
+mobile-appium/apps/*.apk
+mobile-appium/apps/*.ipa
+
+# IDE / SO
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Logs
+*.log

@@ -1,0 +1,53 @@
+plugins {
+    id 'java'
+    id 'net.serenity-bdd.serenity-gradle-plugin' version '4.2.34'
+}
+
+group = 'co.portfolio.qa'
+version = '1.0.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+repositories {
+    mavenCentral()
+}
+
+ext {
+    serenityVersion = '4.2.34'
+    cucumberVersion = '7.22.2'
+    junitPlatformVersion = '1.13.0'
+}
+
+dependencies {
+    testImplementation "net.serenity-bdd:serenity-core:${serenityVersion}"
+    testImplementation "net.serenity-bdd:serenity-cucumber:${serenityVersion}"
+    testImplementation "net.serenity-bdd:serenity-screenplay:${serenityVersion}"
+    testImplementation "net.serenity-bdd:serenity-screenplay-webdriver:${serenityVersion}"
+    testImplementation "io.cucumber:cucumber-junit-platform-engine:${cucumberVersion}"
+    testImplementation "org.junit.platform:junit-platform-suite:${junitPlatformVersion}"
+    testImplementation "org.hamcrest:hamcrest:2.2"
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+test {
+    useJUnitPlatform()
+    // Pasa los -D de la línea de comandos a las pruebas (appium.deviceName, cucumber.filter.tags, etc.)
+    systemProperties System.getProperties()
+    systemProperty 'file.encoding', 'UTF-8'
+    // Ruta absoluta del APK (Appium la necesita absoluta). Se puede sobrescribir con -Dappium.app=/ruta/app.apk
+    systemProperty 'appium.app', System.getProperty('appium.app', "${projectDir}/apps/mda-2.3.0-27.apk")
+    testLogging {
+        events 'failed'
+        exceptionFormat 'full'
+    }
+}
+
+// Genera el reporte de Serenity aunque haya pruebas fallidas
+gradle.startParameter.continueOnFailure = true
+test.finalizedBy(aggregate)

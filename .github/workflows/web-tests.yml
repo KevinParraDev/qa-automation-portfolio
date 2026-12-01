@@ -1,0 +1,37 @@
+name: Web tests (Serenity Screenplay)
+
+on:
+  push:
+    paths: ['web-serenity/**', '.github/workflows/web-tests.yml']
+  pull_request:
+    paths: ['web-serenity/**']
+  schedule:
+    - cron: '0 11 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      tags:
+        description: 'Expresión de tags de Cucumber (ej: @smoke, @bug)'
+        required: false
+        default: 'not @bug'
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web-serenity
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4   # caché de dependencias; usa el gradlew del repo
+      - name: Run Serenity tests (headless Chrome)
+        run: ./gradlew clean test -Dheadless.mode=true -Dcucumber.filter.tags="${{ github.event.inputs.tags || 'not @bug' }}"
+      - name: Upload Serenity report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: serenity-web-report
+          path: web-serenity/target/site/serenity
